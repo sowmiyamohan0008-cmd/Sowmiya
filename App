@@ -1,0 +1,89 @@
+library(shiny)
+
+ui <- fluidPage(
+
+  titlePanel("Placement Eligibility Checker"),
+
+  sidebarLayout(
+
+    sidebarPanel(
+
+      textInput("name", "Student Name"),
+
+      selectInput("dept", "Department",
+                  choices = c("BCA", "B.Sc CS", "B.Com", "BBA")),
+
+      numericInput("cgpa", "CGPA", value = 7.0, min = 0, max = 10),
+
+      numericInput("arrears", "Current Arrears", value = 0, min = 0),
+
+      selectInput("skill", "Programming Skill",
+                  choices = c("Beginner", "Intermediate", "Advanced")),
+
+      selectInput("internship", "Internship",
+                  choices = c("Yes", "No")),
+
+      actionButton("check", "Check Eligibility")
+
+    ),
+
+    mainPanel(
+
+      h3(textOutput("student")),
+      h4(textOutput("department")),
+      h4(textOutput("result")),
+      h4(textOutput("reason"))
+
+    )
+  )
+)
+
+server <- function(input, output) {
+
+  observeEvent(input$check, {
+
+    output$student <- renderText({
+      paste("Student Name:", input$name)
+    })
+
+    output$department <- renderText({
+      paste("Department:", input$dept)
+    })
+
+    output$result <- renderText({
+
+      if(input$cgpa >= 7 &&
+         input$arrears == 0 &&
+         (input$skill == "Intermediate" || input$skill == "Advanced")){
+
+        "✅ Eligible for Campus Placement"
+
+      } else {
+
+        "❌ Not Eligible for Campus Placement"
+
+      }
+
+    })
+
+    output$reason <- renderText({
+
+      if(input$cgpa < 7){
+        "Reason: CGPA should be 7.0 or above."
+      } else if(input$arrears > 0){
+        "Reason: Clear all current arrears."
+      } else if(input$skill == "Beginner"){
+        "Reason: Improve programming skills."
+      } else if(input$internship == "No"){
+        "Suggestion: Complete an internship to improve your profile."
+      } else {
+        "Congratulations! You meet the eligibility criteria."
+      }
+
+    })
+
+  })
+
+}
+
+shinyApp(ui = ui, server = server)
